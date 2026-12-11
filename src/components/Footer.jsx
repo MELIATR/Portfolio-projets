@@ -1,8 +1,7 @@
 import React from "react";
-import { Github, Linkedin, Mail, Sparkles, ArrowUpRight } from "lucide-react";
+import { Github, Linkedin, Sparkles, ArrowUpRight } from "lucide-react";
 
 const Footer = () => {
-  const currentYear = new Date().getFullYear();
 
   return (
     <>
@@ -68,15 +67,15 @@ const Footer = () => {
               </h3>
               <ul className="space-y-3">
                 <li>
-                  <p
-                  
+                  <a
+                    href="mailto:na_tararbit@esi.dz"
                     className="transition-colors underline underline-offset-4"
                     style={{color: "#a78bfa", textDecorationColor: "#6d28d9"}}
                     onMouseEnter={e => { e.currentTarget.style.color = "#c4b5fd"; e.currentTarget.style.textDecorationColor = "#c4b5fd"; }}
                     onMouseLeave={e => { e.currentTarget.style.color = "#a78bfa"; e.currentTarget.style.textDecorationColor = "#6d28d9"; }}
                   >
                     na_tararbit@esi.dz
-                  </p>
+                  </a>
                 </li>
               </ul>
             </div>

@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowDown, Sparkles, Code2, Rocket } from "lucide-react";
+import { Sparkles, Code2, Rocket } from "lucide-react";
 
 const Hero = () => {
   return (

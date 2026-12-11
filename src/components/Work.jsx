@@ -1,5 +1,7 @@
 import React from "react";
-import { ExternalLink, Github, Sparkles, Smartphone, Globe, Code2, Bot } from "lucide-react";
+import { ExternalLink, Github, Sparkles, Smartphone, Globe, Code2, Bot, Lock, Brain, Trophy, Play } from "lucide-react";
+
+const demo = (chemin) => `${process.env.PUBLIC_URL}/demos/${chemin}/index.html`;
 
 const Work = () => {
  const projects = [
@@ -15,6 +17,18 @@ const Work = () => {
       featured: true
     },
     {
+      title: "ESI International Portal",
+      description: "Web portal for the international activities of ESI (partnerships, Erasmus+ and Horizon Europe projects, calls, mobility, news, documents), built during my 2CS internship with a teammate. I built the whole backend: REST API with an MVC architecture, role-based access control (RBAC), file uploads and a PostgreSQL database on Supabase.",
+      tags: ["Node.js", "Express", "PostgreSQL", "Supabase", "REST API", "MVC", "RBAC"],
+      icon: <Globe size={24} />,
+      color: "mid",
+      image: "🌍",
+      github: "#",
+      demo: "#",
+      privateCode: true,
+      featured: true
+    },
+    {
       title: "The Refactoring Swarm",
       description: "Multi-agent system for automated Python code analysis, correction, and validation using LLMs. Combines static analysis, automatic fixing, and test-based validation through specialized agents (Auditor, Fixer, Judge) collaborating iteratively until the code is functional and follows best practices.",
       tags: ["Python", "LangChain", "LangGraph", "Google Gemini", "Pylint", "Pytest", "Multi-Agent AI"],
@@ -24,6 +38,34 @@ const Work = () => {
       github: "https://github.com/MELIATR/tp_initiation_aux_agents_IA_et_LLM",
       demo: "#",
       featured: true
+    },
+    {
+      title: "Algorithms & Game AI",
+      description: "Four graded labs in Operations Research, each with an interactive visualization: the travelling salesman problem (brute force vs Bellman-Held-Karp dynamic programming), the 15-puzzle solved with A* and Weighted A* (binary heap, Manhattan heuristic), an N×N tic-tac-toe AI using MinMax with alpha-beta pruning, an evaluation function and time alarms, and the shortest cycle of a graph.",
+      tags: ["JavaScript", "Python", "Dynamic Programming", "A* / WA*", "MinMax α-β", "Heaps", "Graphs"],
+      icon: <Brain size={24} />,
+      color: "light",
+      image: "🧩",
+      github: "#",
+      demo: "#",
+      demos: [
+        { label: "Travelling Salesman", href: demo("voyageur-de-commerce") },
+        { label: "15-Puzzle A*", href: demo("taquin") },
+        { label: "Tic-Tac-Toe AI", href: demo("morpion") },
+      ],
+      privateCode: true,
+      featured: true
+    },
+    {
+      title: "Temacina Hackathon",
+      description: "Five-day hackathon at ANPT (Sidi Abdellah) on Temacina, an Algerian B2B marketplace. Member of the Chatbot & Frontend squad, in charge of testing and automation: CI pipeline with GitHub Actions, integration tests for the chatbot widget components with Vitest, and bug reports.",
+      tags: ["GitHub Actions", "CI", "Vitest", "Integration Testing", "JavaScript"],
+      icon: <Trophy size={24} />,
+      color: "dark",
+      image: "🏆",
+      github: "#",
+      demo: "#",
+      featured: false
     },
     {
       title: "University Wellness Platform",
@@ -128,9 +170,9 @@ const Work = () => {
 
                   {/* Image Section */}
                   <div className={`flex items-center justify-center ${project.featured ? "order-1 lg:order-1" : ""}`}>
-                    <div className="relative">
+                    <div className="relative w-full max-w-md">
                       <div
-                        className="w-full aspect-video lg:aspect-square max-w-md rounded-xl flex items-center justify-center text-8xl group-hover:scale-105 transition-transform"
+                        className="w-full aspect-video lg:aspect-square rounded-xl flex items-center justify-center text-8xl group-hover:scale-105 transition-transform"
                         style={{background: colors.bg, border: `1px solid ${colors.border}`}}
                       >
                         {project.image}
@@ -171,7 +213,30 @@ const Work = () => {
                       ))}
                     </div>
 
-                    <div className="flex gap-3">
+                    <div className="flex flex-wrap gap-3">
+                      {project.demos && project.demos.map((d) => (
+                        <a
+                          key={d.label}
+                          href={d.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-2 px-5 py-3 rounded-lg font-medium transition-all hover:scale-105"
+                          style={{background: colors.gradient, boxShadow: `0 4px 15px ${colors.glow}`, color: "#1e0b3a"}}
+                        >
+                          <Play size={16} />
+                          {d.label}
+                        </a>
+                      ))}
+                      {project.privateCode && (
+                        <span
+                          className="flex items-center gap-2 px-5 py-3 rounded-lg text-sm"
+                          style={{background: "rgba(139,92,246,0.05)", border: "1px dashed rgba(139,92,246,0.3)", color: "#8b5cf6"}}
+                          title="The source code is in a private repository"
+                        >
+                          <Lock size={16} />
+                          Private code
+                        </span>
+                      )}
                       {project.demo && project.demo !== "#" && (
                         <a
                           href={project.demo}
@@ -208,6 +273,16 @@ const Work = () => {
 
         {/* View More */}
         <div className="text-center mt-16">
+          <a
+            href="https://github.com/MELIATR"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-8 py-4 rounded-full font-medium transition-all hover:scale-105"
+            style={{background: "rgba(139,92,246,0.08)", border: "1px solid rgba(139,92,246,0.3)", color: "#c4b5fd"}}
+          >
+            <Github size={18} />
+            More on GitHub
+          </a>
         </div>
       </div>
     </section>

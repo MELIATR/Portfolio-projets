@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voyageur de commerce — Force brute vs Held-Karp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= BARRE LATÉRALE ================= -->
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="brand-logo" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M10 12 L36 8 L40 34 L18 40 Z"/>
+        <circle cx="10" cy="12" r="4"/><circle cx="36" cy="8" r="4"/><circle cx="40" cy="34" r="4"/><circle cx="18" cy="40" r="4"/>
+      </svg>
+      <div>
+        <h1>Voyageur de commerce</h1>
+        <p>TP TPRO · TD3 exercice 6</p>
+      </div>
+    </div>
+
+    <section class="bloc">
+      <h2>1. Construire le graphe</h2>
+      <div class="bascule" role="radiogroup">
+        <button data-mode="ajout" class="actif">Ajouter des villes</button>
+        <button data-mode="poids">Modifier les poids</button>
+      </div>
+      <p class="aide" id="aideMode"></p>
+      <button class="btn btn-large" id="btnExemple">Exemple du TD (6 villes A–F)</button>
+      <button class="btn btn-danger btn-large" id="btnVider">Effacer le graphe</button>
+    </section>
+
+    <section class="bloc">
+      <h2>2. Vitesse de l'animation</h2>
+      <div class="vitesse">
+        <input type="range" id="vitesse" min="1" max="100" value="45">
+        <span id="valVitesse"></span>
+      </div>
+    </section>
+
+    <section class="bloc">
+      <h2>3. Lancer un algorithme</h2>
+      <button class="methode" id="btnBF">
+        <span class="puce bf"></span>
+        <span class="m-nom"><b>Force brute</b><small>énumère les (n−1)! cycles · O(n!) · arrêt après 10 s</small></span>
+      </button>
+      <button class="methode" id="btnHK">
+        <span class="puce hk"></span>
+        <span class="m-nom"><b>Bellman-Held-Karp</b><small>programmation dynamique · O(n²·2ⁿ)</small></span>
+      </button>
+      <div class="controle-bf" id="controleBF" hidden>
+        <button class="btn btn-ambre" id="btnRapide">⏩ Pleine vitesse</button>
+        <button class="btn btn-danger" id="btnStop">■ Arrêter</button>
+      </div>
+    </section>
+
+    <button class="btn-lancer" id="btnLesDeux">
+      <svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>
+      Lancer les deux méthodes
+    </button>
+  </aside>
+
+  <!-- ================= ZONE PRINCIPALE ================= -->
+  <main class="centre">
+    <nav class="onglets" role="tablist">
+      <button class="onglet actif" data-onglet="graphe">Graphe</button>
+      <button class="onglet" data-onglet="matrice">Matrice des poids</button>
+      <button class="onglet" data-onglet="bench">Comparaison des temps</button>
+      <span class="onglets-info"><b id="statN">0</b> villes · <b id="statCycles">0</b> cycles (n−1)! · <b id="statHK">0</b> opérations n²·2ⁿ</span>
+    </nav>
+
+    <!-- ---------- Onglet graphe ---------- -->
+    <section class="vue actif" id="vue-graphe">
+      <div class="scene" id="scene">
+        <canvas id="canevas"></canvas>
+        <input type="number" id="editeur" min="0" step="any" hidden>
+        <div class="vide" id="messageVide"><p>Cliquez pour poser des villes,<br>ou chargez l'exemple du TD.</p></div>
+        <div class="legende">
+          <span><i class="l-essai"></i>cycle testé</span>
+          <span><i class="l-best"></i>meilleur cycle</span>
+          <span><i class="l-depart"></i>ville de départ</span>
+        </div>
+      </div>
+      <div class="cartes-res">
+        <article class="carte-res" id="carteBF" data-algo="bf"></article>
+        <article class="carte-res" id="carteHK" data-algo="hk"></article>
+        <div class="accord" id="accord" hidden></div>
+      </div>
+    </section>
+
+    <!-- ---------- Onglet matrice ---------- -->
+    <section class="vue" id="vue-matrice">
+      <div class="vue-entete">
+        <div>
+          <h2>Matrice des poids d(i, j)</h2>
+          <p class="aide">Modifiez une case puis Entrée ou Tab. Le graphe est non orienté : d(i, j) = d(j, i). Les poids saisis à la main (en orange) ne changent plus quand on déplace une ville. Les cases de la tournée affichée sont encadrées.</p>
+        </div>
+        <button class="btn" id="btnPoidsDistances">Remettre tous les poids aux distances</button>
+      </div>
+      <div class="matrice-defil"><table class="matrice" id="tabMatrice"></table></div>
+    </section>
+
+    <!-- ---------- Onglet comparaison ---------- -->
+    <section class="vue" id="vue-bench">
+      <div class="vue-entete">
+        <div>
+          <h2>Temps d'exécution selon n</h2>
+          <p class="aide">Graphe complet aux poids aléatoires (1 à 100) pour chaque n. La force brute est arrêtée au-delà de 10 s : son temps est alors estimé.</p>
+        </div>
+        <button class="btn btn-ambre" id="btnBench">Lancer la mesure</button>
+      </div>
+      <div class="bench-grille">
+        <div class="panneau graphe-panneau">
+          <svg id="graphe" viewBox="0 0 720 380" preserveAspectRatio="xMidYMid meet"></svg>
+          <div class="graphe-leg">
+            <span><i class="trait-brute"></i>Force brute — O(n!)</span>
+            <span><i class="trait-hk"></i>Held-Karp — O(n²·2ⁿ)</span>
+            <span class="leg-note">échelle logarithmique</span>
+          </div>
+        </div>
+        <div class="panneau tableau-panneau">
+          <table class="bench" id="tabBench">
+            <thead><tr><th>n</th><th>(n−1)!</th><th>n²·2ⁿ</th><th>Force brute</th><th>Held-Karp</th><th>Même coût</th></tr></thead>
+            <tbody><tr><td colspan="6" class="na">Aucune mesure pour l'instant.</td></tr></tbody>
+          </table>
+          <p class="bench-etat" id="benchEtat"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
